@@ -22,6 +22,13 @@ The format of this changelog is based on
     default). With `dim=2` or `dim=1`, it imprints surfaces or curves, such as a port face,
     into a model that is already conformal, and every group keeps its entities
     ([#390](https://github.com/aws-cqc/DeviceLayout.jl/issues/390)).
+  - `render!(sm::SolidModel, ...)` accepts `group_tags`, a `Dict` from `(name, dimension)` to
+    the tag a physical group keeps, and `SolidModels.physical_group_tags(sm)` returns that
+    table for a rendered model. Pinned groups keep their tags and the others are numbered
+    above them, so that a configuration written for an earlier render, such as Palace's
+    attribute numbers, still applies after groups are added. Without it, a render with
+    `retained_physical_groups` numbers groups by dimension and then by name, so that a new
+    group can renumber the others.
 
 ### Changed
 

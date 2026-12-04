@@ -47,6 +47,9 @@ The format of this changelog is based on
     from all elements, so that the mesh sizes near it are those of a render of the whole.
     Operations whose groups such a partial render lacks report it as debug messages instead
     of errors.
+    of errors, summarized in one informational message.
+    `render!(sm, sch, target; neighborhood=true)` renders the neighborhood of a
+    redesigned substructuring region.
 
 ### Changed
 

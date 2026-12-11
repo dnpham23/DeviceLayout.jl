@@ -22,34 +22,12 @@ The format of this changelog is based on
     default). With `dim=2` or `dim=1`, it imprints surfaces or curves, such as a port face,
     into a model that is already conformal, and every group keeps its entities
     ([#390](https://github.com/aws-cqc/DeviceLayout.jl/issues/390)).
-  - `render!(sm::SolidModel, ...)` accepts `group_tags`, a `Dict` from `(name, dimension)` to
-    the tag a physical group keeps, and `SolidModels.physical_group_tags(sm)` returns that
-    table for a rendered model. Pinned groups keep their tags and the others are numbered
-    above them, so that a configuration written for an earlier render, such as Palace's
-    attribute numbers, still applies after groups are added. Without it, a render with
-    `retained_physical_groups` numbers groups by dimension and then by name, so that a new
-    group can renumber the others.
-  - Experimental substructuring: `SolidModels.SubstructuringRegion`, a box split off a solid
-    model so that a solver (such as Palace) condenses the rest of the model, the
-    environment, onto the interface Γ between them once and then solves redesigns of the
-    region alone. `SchematicDrivenLayout.with_region(target, region)` adds the operations of
-    `SolidModels.substructuring_ops(region)` to a `SolidModelTarget`: rendered with it, the
-    parts inside the box of the groups of dimension 2 and 3 are the groups
-    `"region/<name>"` (`SolidModels.region_group`), retained where the target retains
-    `<name>`, and the box itself is not retained, so retained groups don't overlap.
-    `SolidModels.interface_faces` gives Γ's faces, `SolidModels.substructuring_cost` the
-    size of Γ's mesh and of a condensed model on it, and
-    `SchematicDrivenLayout.write_design_record` and `DesignRecord` the record of an offline
-    render that redesigns of the region are checked against: the region, the groups' tags,
-    the mesh settings, the layer stack and the layout.
-  - `render!(sm::SolidModel, ...)` accepts `neighborhood`, a `Rectangle`: only the elements
-    whose bounds meet it are added to the model, while the mesh-size control points come
-    from all elements, so that the mesh sizes near it are those of a render of the whole.
-    Operations whose groups such a partial render lacks report it as debug messages instead
-    of errors.
-    of errors, summarized in one informational message.
-    `render!(sm, sch, target; neighborhood=true)` renders the neighborhood of a
-    redesigned substructuring region.
+  - `render!(sm::SolidModel, ...)` accepts `group_tags`, the tag each physical group keeps
+    (as `SolidModels.physical_group_tags` gives them for an earlier render; the others are
+    numbered above), so that a configuration written for an earlier render still applies
+    after groups are added, and `neighborhood`, a `Rectangle`: only the elements meeting it
+    are rendered, with the mesh sizes of a render of the whole, and the operations whose
+    groups such a render lacks are summarized in one message rather than logged as errors.
 
 ### Changed
 
@@ -98,6 +76,10 @@ The format of this changelog is based on
     consumed, so automatically numbered coordinate system and cell names can differ from
     earlier versions; geometry is unchanged.
   - Saving a GDS file checks for duplicate cell names in linear rather than quadratic time.
+  - `SolidModels.restrict_to_volume!` restricts the entities OpenCASCADE has (it failed with
+    `Unknown OpenCASCADE entity` on those the global fragmentation leaves behind), and keeps
+    in their groups the surfaces embedded in the volume, such as a bridge's deck, which
+    dropped out of them.
 
 ### Fixed
 
@@ -132,15 +114,6 @@ The format of this changelog is based on
     BSpline on the same end vertices, however far apart they were, so a face bounded by both
     could have zero area. They now merge only if their midpoints are within
     `vertex_merge_atol`.
-  - `SolidModels.restrict_to_volume!` no longer fails with `Unknown OpenCASCADE entity` when
-    the model keeps entities that OpenCASCADE no longer has, as the global fragmentation of
-    `render!` can leave behind, for example when it runs in `post_fragment_ops`. It
-    restricts the entities OpenCASCADE has, and drops the others from their groups.
-  - `SolidModels.restrict_to_volume!` keeps in their groups the entities that OpenCASCADE's
-    intersection reports deleted while its result has identical ones, as it does for surfaces
-    embedded in the volume such as a bridge's deck and legs, which used to drop out of their
-    groups (and so out of a saved mesh). They are recovered by bounding box, as the global
-    fragmentation recovers them.
 
 ### Deprecated
 
